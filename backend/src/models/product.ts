@@ -1,4 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
+import { removeImage } from '../utils/files';
 
 export interface IProductImage {
   fileName: string;
@@ -17,11 +18,11 @@ const imageSchema = new Schema<IProductImage>(
   {
     fileName: {
       type: String,
-      required: true,
+      required: [true, 'Поле "image.fileName" должно быть заполнено'],
     },
     originalName: {
       type: String,
-      required: true,
+      required: [true, 'Поле "image.originalName" должно быть заполнено'],
     },
   },
   {
@@ -39,11 +40,11 @@ const productSchema = new Schema<IProduct>({
   },
   image: {
     type: imageSchema,
-    required: true,
+    required: [true, 'Поле "image" должно быть заполнено'],
   },
   category: {
     type: String,
-    required: true,
+    required: [true, 'Поле "category" должно быть заполнено'],
   },
   description: {
     type: String,
@@ -53,6 +54,12 @@ const productSchema = new Schema<IProduct>({
     type: Number,
     default: null,
   },
+});
+
+productSchema.post('findOneAndDelete', async (doc) => {
+  if (doc?.image?.fileName) {
+    await removeImage(doc.image.fileName);
+  }
 });
 
 export default mongoose.model<IProduct>('product', productSchema);
