@@ -42,8 +42,10 @@ export const createProduct = (
     .then((product) => res.status(201).send(product))
     .catch((error) => {
       if (
-        error instanceof Error
-        && error.message.includes('E11000')
+        typeof error === 'object'
+    && error !== null
+    && 'code' in error
+    && error.code === 11000
       ) {
         next(new ConflictError(
           'Товар с таким названием уже существует',
@@ -53,7 +55,7 @@ export const createProduct = (
 
       if (error instanceof mongoose.Error.ValidationError) {
         next(new BadRequestError(
-          'Ошибка валидации данных при создании товара',
+          error.message,
         ));
         return;
       }

@@ -3,11 +3,9 @@ import path from 'path';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
-import { errors as celebrateErrors } from 'celebrate';
-import productsRouter from './routes/products';
-import orderRouter from './routes/order';
 import NotFoundError from './errors/not-found-error';
 import errorHandler from './middlewares/error-handler';
+import router from './routes';
 import {
   requestLogger,
   errorLogger,
@@ -16,11 +14,14 @@ import {
 const {
   PORT = 3000,
   DB_ADDRESS = 'mongodb://127.0.0.1:27017/weblarek',
+  ORIGIN_ALLOW = 'http://localhost:5173',
 } = process.env;
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: ORIGIN_ALLOW,
+}));
 
 app.use(express.json());
 
@@ -34,16 +35,13 @@ app.use(express.static(
 
 app.use(requestLogger);
 
-app.use('/product', productsRouter);
-app.use('/order', orderRouter);
+app.use('/', router);
 
 app.use((_req, _res, next) => {
   next(new NotFoundError('Маршрут не найден'));
 });
 
 app.use(errorLogger);
-
-app.use(celebrateErrors());
 
 app.use(errorHandler);
 
